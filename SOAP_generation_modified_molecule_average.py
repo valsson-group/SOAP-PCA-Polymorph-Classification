@@ -126,11 +126,11 @@ def generate_and_save_soap_vectors(base_directory, save_directory=None, phase=No
     
     return soap_vectors
 
-script_dir='/storage/nas_scr/shared/groups/valsson/Kriti-Runs/Crystal_Project/SOAP_PCA/SOAP-PABA/SOAP_all_cutoff/SOAP_cutoff_'+r_cut
+script_dir=''+str(r_cut)
 os.chdir(script_dir)
-frames_directory='../../frames_PABA/frames_testing/'
+frames_directory=''
 #print(frames_directory)
-save_npz=script_dir+'/SOAP_vecs'
+save_npz=script_dir+''
 os.makedirs(save_npz,exist_ok=True)
 
 soap_PABA = generate_and_save_soap_vectors(
