@@ -2,11 +2,7 @@ from ase.io import gromacs
 import numpy as np
 from dscribe.descriptors import SOAP
 import matplotlib.pyplot as plt
-import seaborn as sns
-import pandas as pd
 import MDAnalysis as mda
-from sklearn.preprocessing import StandardScaler
-from sklearn.decomposition import PCA
 import glob as glob
 import os
 
