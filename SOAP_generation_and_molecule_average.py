@@ -2,30 +2,57 @@ from ase.io import gromacs
 import numpy as np
 from dscribe.descriptors import SOAP
 import matplotlib.pyplot as plt
+import seaborn as sns
+import pandas as pd
 import MDAnalysis as mda
+from sklearn.preprocessing import StandardScaler
+from sklearn.decomposition import PCA
 import glob as glob
 import os
 
 r_cut=7.0
 
-def calculate_average_per_molecule(gro_file, r_cut=r_cut, n_max=10, l_max=6):
+def calculate_average_per_molecule(gro_file, r_cut=r_cut, n_max=10, l_max=6,heavy_atom_averaging=False):
     # Load the .gro file using MDAnalysis
     u = mda.Universe(gro_file)
 
     # Get the first molecule and its atoms
     atoms_one_molecule = u.residues[0].atoms
+
     molecule_length = len(atoms_one_molecule)
 
     # Get atom types and the number of molecules
     atom_types = np.unique(atoms_one_molecule.types)
+    atoms_to_calculate=atom_types
+    atoms_to_average=atom_types
+
+    if 'DUMMY' in atoms_to_calculate:
+        print("Dummy atoms present")
+        atoms_to_calculate=np.delete(atom_types, np.where(atom_types == 'DUMMY'))
+        atoms_to_average=atoms_to_calculate
+
+    if heavy_atom_averaging:
+        atoms_to_average = np.delete(atom_types, np.where(atom_types == 'H'))
+
     number_molecules = u.residues.n_residues
 
     # Load the .gro file using ASE for SOAP calculation
-    alpha_gro = gromacs.read_gromacs(gro_file)
+    gro = gromacs.read_gromacs(gro_file)
+       
+    number_molecules = u.residues.n_residues
+
+    # Load the .gro file using ASE for SOAP calculation
+    gro = gromacs.read_gromacs(gro_file)
+    chemical_symbols=np.array(gro.get_chemical_symbols())
+
+    for symbol in chemical_symbols:
+        if symbol not in atoms_to_calculate:
+            del gro[[atom.index for atom in gro if atom.symbol==symbol]]
+
 
     # Initialize the periodic SOAP descriptor
     periodic_soap = SOAP(
-        species=atom_types,
+        species=atoms_to_calculate,
         r_cut=r_cut,
         n_max=n_max,
         l_max=l_max,
@@ -35,9 +62,9 @@ def calculate_average_per_molecule(gro_file, r_cut=r_cut, n_max=10, l_max=6):
 
     # Calculate SOAP vectors for each atom type
     soap_atoms = {}
-    for atom in atom_types:
-        atom_positions = alpha_gro.positions[alpha_gro.symbols == atom]
-        soap_atoms[atom] = periodic_soap.create(alpha_gro, centers=atom_positions)
+    for atom in atoms_to_calculate:
+        atom_positions = gro.positions[gro.symbols == atom]
+        soap_atoms[atom] = periodic_soap.create(gro, centers=atom_positions)
 
     # Count the number of atoms per atom type
     atom_type = atoms_one_molecule.types
@@ -46,7 +73,7 @@ def calculate_average_per_molecule(gro_file, r_cut=r_cut, n_max=10, l_max=6):
 
     # Split the SOAP vectors for all molecules
     soap_all_molecules = {}
-    for a in atom_types:
+    for a in atoms_to_average:
         soap_all_molecules[a] = [
             soap_atoms[a][i:i+atoms_count[a]] for i in range(0, len(soap_atoms[a]), atoms_count[a])
         ]
@@ -56,7 +83,7 @@ def calculate_average_per_molecule(gro_file, r_cut=r_cut, n_max=10, l_max=6):
     for molecule_idx in range(number_molecules):
         sum_all_atoms_one_molecule = []
 
-        for atom in atom_types:
+        for atom in atoms_to_average:
             sum_soap = np.zeros(len(soap_all_molecules[atom][molecule_idx][0]))
 
             for val in soap_all_molecules[atom][molecule_idx]:
@@ -70,7 +97,7 @@ def calculate_average_per_molecule(gro_file, r_cut=r_cut, n_max=10, l_max=6):
     average_per_molecule = []
     for i in range(number_molecules):
         per_molecule_atoms = sum_all_molecules[i]
-        sum_vecs = np.zeros(len(soap_all_molecules['C'][0][0]))  # Assuming 'C' is a valid atom type
+        sum_vecs = np.zeros(len(soap_all_molecules['O'][0][0]))  # Assuming 'C' is a valid atom type
 
         for vec in per_molecule_atoms:
             sum_vecs += vec
@@ -122,11 +149,11 @@ def generate_and_save_soap_vectors(base_directory, save_directory=None, phase=No
     
     return soap_vectors
 
-script_dir=''+str(r_cut)
+script_dir='/storage/nas_scr/shared/groups/valsson/Kriti-Runs/Crystal_Project/SOAP_PCA/SOAP-water/SOAP_all_cutoff/SOAP_cutoff_'+str(r_cut)
 os.chdir(script_dir)
-frames_directory=''
+frames_directory='../../frames/testing_data/'
 #print(frames_directory)
-save_npz=script_dir+''
+save_npz=script_dir+'/SOAP_vecs'
 os.makedirs(save_npz,exist_ok=True)
 
 soap_PABA = generate_and_save_soap_vectors(
