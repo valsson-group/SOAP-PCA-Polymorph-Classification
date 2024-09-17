@@ -15,37 +15,44 @@ def data_for_pca(phase_soaps):
     # Convert each phase's NumPy array list to a combined DataFrame for each phase
     combined_dfs = [pd.concat([pd.DataFrame(f) for f in phase]) for phase in phase_soaps]
 
-    # Combine all DataFrames into one DataFrame for scaling and PCA
-    combined_data = pd.concat(combined_dfs)
-
-    # Scale the combined data
+    # Initialize the StandardScaler
     scaler = StandardScaler()
-    scaled_data = pd.DataFrame(scaler.fit_transform(combined_data))
+
+    # Partial fit on each phase's data
+    for phase_df in combined_dfs:
+        scaler.partial_fit(phase_df)
+
+    # Transform and combine all DataFrames into one DataFrame for scaling and PCA
+    scaled_dfs = [pd.DataFrame(scaler.transform(phase_df)) for phase_df in combined_dfs]
+    scaled_data = pd.concat(scaled_dfs)
 
     return scaled_data, combined_dfs, scaler
 
-
-def pca_and_save(variable_names,phase_soaps,n_components, save_dir=None):
+def pca_and_save(variable_names, phase_soaps, n_components, save_dir=None):
     # Retrieve SOAP data using the variable names
-    phase_names=extract_phase_names(variable_names)
-    
+    phase_names = extract_phase_names(variable_names)
+
     # Process the input data
     scaled_data, combined_dfs, scaler = data_for_pca(phase_soaps)
     column_names = ['PC' + str(i) for i in range(1, n_components + 1)]
-    pca = PCA(n_components)
 
-    # Fit PCA on the combined scaled data
+    # Initialize and fit PCA on the combined scaled data
+    pca = PCA(n_components=n_components)
     pca.fit(scaled_data)
 
-    # Transform each phase separately using the fitted PCA
-    transformed_phases = [pd.DataFrame(pca.transform(scaler.transform(df)), columns=column_names) for df in combined_dfs]
+    # Transform each phase separately using the fitted PCA (no need to scale again)
+    transformed_phases = [pd.DataFrame(pca.transform(df), columns=column_names) for df in combined_dfs]
 
-    # Save transformed phases to csv files in the specified directory
+    # Save transformed phases to CSV files in the specified directory, if provided
     if save_dir:
         os.makedirs(save_dir, exist_ok=True)
         for idx, phase_name in enumerate(variable_names):
             save_path = os.path.join(save_dir, f'{phase_name}_pca_components.csv')
-            transformed_phases[idx].to_csv(save_path, index=False)
+            try:
+                transformed_phases[idx].to_csv(save_path, index=False)
+                print(f'Successfully saved: {save_path}')
+            except Exception as e:
+                print(f'Error saving {save_path}: {e}')
 
 # Path to the directory containing the .npz files
 npz_directory = '/storage/nas_scr/shared/groups/valsson/Kriti-Runs/Crystal_Project/SOAP_PCA/SOAP-PABA/SOAP_all_cutoff/SOAP_cutoff_7.0/SOAP_vecs'
