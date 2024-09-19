@@ -16,7 +16,7 @@ variable_names = []
 for file_name in npz_files:
     base_name = os.path.basename(file_name)
     phase_name = base_name.split('_')[0]  # Extract the phase name from the file name
-    var_name = f"SOAP_PABA_{phase_name}"  # Generate a variable name dynamically
+    var_name = f"SOAP_{phase_name}"  # Generate a variable name dynamically
     print(f"Processing {phase_name}: loading file {file_name} into variable {var_name}")
 
     # Load the numpy array from the .npz file
