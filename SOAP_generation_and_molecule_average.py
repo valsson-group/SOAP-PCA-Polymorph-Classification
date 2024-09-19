@@ -10,17 +10,17 @@ from sklearn.decomposition import PCA
 import glob as glob
 import os
 
-r_cut=7.0
+r_cut=3.7
 
-def calculate_average_per_molecule(gro_file, r_cut=r_cut, n_max=10, l_max=6,heavy_atom_averaging=False):
+def calculate_average_per_molecule(gro_file, r_cut=r_cut, n_max=10, l_max=6,heavy_atom_averaging=True):
+    heavy_atom_averaging=False
     # Load the .gro file using MDAnalysis
     u = mda.Universe(gro_file)
 
     # Get the first molecule and its atoms
     atoms_one_molecule = u.residues[0].atoms
-
     molecule_length = len(atoms_one_molecule)
-
+    print(molecule_length)
     # Get atom types and the number of molecules
     atom_types = np.unique(atoms_one_molecule.types)
     atoms_to_calculate=atom_types
@@ -38,7 +38,11 @@ def calculate_average_per_molecule(gro_file, r_cut=r_cut, n_max=10, l_max=6,heav
 
     # Load the .gro file using ASE for SOAP calculation
     gro = gromacs.read_gromacs(gro_file)
-       
+
+    if 'DUMMY' in atoms_to_calculate:
+        print("Dummy atoms present")
+        atoms_to_calculate=np.delete(atom_types, np.where(atom_types == 'DUMMY'))
+
     number_molecules = u.residues.n_residues
 
     # Load the .gro file using ASE for SOAP calculation
@@ -85,7 +89,7 @@ def calculate_average_per_molecule(gro_file, r_cut=r_cut, n_max=10, l_max=6,heav
 
         for atom in atoms_to_average:
             sum_soap = np.zeros(len(soap_all_molecules[atom][molecule_idx][0]))
-
+            soap_length_per_molecule=len(soap_all_molecules[atom][molecule_idx][0])
             for val in soap_all_molecules[atom][molecule_idx]:
                 sum_soap += val
 
@@ -97,7 +101,7 @@ def calculate_average_per_molecule(gro_file, r_cut=r_cut, n_max=10, l_max=6,heav
     average_per_molecule = []
     for i in range(number_molecules):
         per_molecule_atoms = sum_all_molecules[i]
-        sum_vecs = np.zeros(len(soap_all_molecules['O'][0][0]))  # Assuming 'C' is a valid atom type
+        sum_vecs = np.zeros(soap_length_per_molecule)
 
         for vec in per_molecule_atoms:
             sum_vecs += vec
