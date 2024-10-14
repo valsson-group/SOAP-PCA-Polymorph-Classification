@@ -23,7 +23,7 @@ def parse_arguments():
     args = parser.parse_args()
     return args
 
-def calculate_average_per_molecule(gro_file, r_cut=r_cut, n_max=10, l_max=6, heavy_atom_averaging=True):
+def calculate_average_per_molecule(gro_file, r_cut, n_max=10, l_max=6, heavy_atom_averaging=True):
     heavy_atom_averaging=False
     # Load the .gro file using MDAnalysis
     u = mda.Universe(gro_file)
@@ -180,12 +180,13 @@ if __name__ == '__main__':
     frames_directory = args.frames_directory
     save_npz = args.save_directory
     os.makedirs(save_npz, exist_ok=True)
-
+    r_cut=args.r_cut
+    
     # Generate and save SOAP vectors with parsed command-line arguments
     soap_PABA = generate_and_save_soap_vectors(
         base_directory=frames_directory,
         save_directory=save_npz,
-        r_cut=args.r_cut,
+        r_cut=r_cut,
         n_max=args.n_max,
         l_max=args.l_max,
         heavy_atom_averaging=args.heavy_atom_averaging
