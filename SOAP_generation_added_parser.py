@@ -23,6 +23,7 @@ def parse_arguments():
     args = parser.parse_args()
     return args
 
+
 def calculate_average_per_molecule(gro_file, r_cut, n_max=10, l_max=6, heavy_atom_averaging=True):
     heavy_atom_averaging=False
     # Load the .gro file using MDAnalysis
@@ -122,7 +123,7 @@ def calculate_average_per_molecule(gro_file, r_cut, n_max=10, l_max=6, heavy_ato
 
     return average_per_molecule
 
-def generate_and_save_soap_vectors(base_directory, save_directory=None, phase=None, save_npz=True, r_cut=3.7, n_max=10, l_max=6, heavy_atom_averaging=False):
+def generate_and_save_soap_vectors(base_directory, save_directory=None, phase=None, save_npz=True, r_cut=7.0, n_max=10, l_max=6, heavy_atom_averaging=False):
     """
     This function generates SOAP vectors for all files within the given base directory.
     Optionally, it can process files within a specific phase (folder) if provided.
@@ -141,12 +142,12 @@ def generate_and_save_soap_vectors(base_directory, save_directory=None, phase=No
     Returns:
     dict: A dictionary with phase names as keys and lists of SOAP vectors as values.
     """
-    soap_vectors = {}
 
     # Determine which directories to process
     phase_dirs = [phase] if phase else glob.glob(base_directory + '*/')
     
     for phase_dir in phase_dirs:
+
         # Extract the phase name for saving the file
         phase_name = phase_dir.rstrip('/').split('/')[-1]
         
@@ -160,13 +161,24 @@ def generate_and_save_soap_vectors(base_directory, save_directory=None, phase=No
         file_list.sort(key=lambda x: int(x.split('-')[-1].split('ps')[0]))
         
         # Generate SOAP vectors for each file
-        soap_vectors[phase_name] = [calculate_average_per_molecule(f, r_cut=r_cut, n_max=n_max, l_max=l_max, heavy_atom_averaging=heavy_atom_averaging) for f in file_list]
+        soap_per_phase=[]
+
+        for f in file_list:
+            soap_per_frame=calculate_average_per_molecule(f, 
+                    r_cut=r_cut, 
+                    n_max=n_max, 
+                    l_max=l_max, 
+                    heavy_atom_averaging=heavy_atom_averaging) 
+            soap_per_phase.append(soap_per_frame)
+        
+        soap_vectors=np.array(soap_per_phase)
+    
 
         # Save the numpy array of SOAP vectors to the specified directory if save_npz is True
         if save_npz and save_directory:
-            np.savez_compressed(f"{save_directory}/{phase_name}_SOAP_vectors.npz", soap_vectors[phase_name])
-    
-    return soap_vectors
+            np.savez_compressed(f"{save_directory}/{phase_name}_SOAP_vectors.npz", soap_vectors)
+
+        soap_vectors=None
 
 # Main part
 if __name__ == '__main__':
@@ -181,9 +193,9 @@ if __name__ == '__main__':
     save_npz = args.save_directory
     os.makedirs(save_npz, exist_ok=True)
     r_cut=args.r_cut
-    
+
     # Generate and save SOAP vectors with parsed command-line arguments
-    soap_PABA = generate_and_save_soap_vectors(
+    generate_and_save_soap_vectors(
         base_directory=frames_directory,
         save_directory=save_npz,
         r_cut=r_cut,
