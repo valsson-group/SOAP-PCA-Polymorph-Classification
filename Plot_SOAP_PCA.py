@@ -39,9 +39,6 @@ def extract_phase_names(csv_paths):
     """
     # Extract phase names by splitting file names
     phase_names = [os.path.basename(path).split('_')[1] for path in csv_paths]
-
-    phase_names=sorted(phase_names, key=lambda x: x != 'Melt')
-
     return phase_names
 
 def pca_plot_from_csv(folder_path, file_pattern='*.csv', n_components=3, plot_hist=True,plot_selected_phases=False):
