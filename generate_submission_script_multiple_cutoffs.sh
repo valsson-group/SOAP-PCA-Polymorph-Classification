@@ -1,14 +1,13 @@
 #!/bin/bash
 
 # Define variables
-frames_dir="../../frames/GAFF2-AM1-BCC/train_frames/"
+frames_dir=""
 cutoffs=(6.0)              # List of cutoff values to loop through
 save_SOAP_vectors="SOAP_vectors"
 save_PCA_components="PCA_components"
 save_plots="Plots"
-python_dir="$HOME/miniforge3/envs/DScribe/bin"   # Replace '~' with $HOME for proper expansion
+python_dir=""   # Replace '~' with $HOME for proper expansion
 components_for_pca=3                            # Ensure this is an integer if needed
-component_for_benchmarking=10
 # Loop through each cutoff value
 for cutoff in "${cutoffs[@]}"
 do
@@ -44,7 +43,6 @@ soap_vectors_dir="${save_SOAP_vectors}"
 pca_vecs_save_dir="${save_PCA_components}"
 plots_dir="${save_plots}"
 python_dir="${python_dir}"
-component_benchmarking="${component_for_benchmarking}"
 
 # Print the variables for debugging purposes
 echo "Frames directory: \${frames_dir}"
