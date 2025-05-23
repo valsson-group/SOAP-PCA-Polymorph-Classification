@@ -32,7 +32,8 @@ Here is an example of how to setup a training workflow.
    ```
 2. PCA transformation of the SOAP vectors
    Apply PCA transformation on the generated SOAP vectors.
-   The PCA components are stored as .csv files in the named folder for plotting
+   The PCA components are stored as .csv files in the named folder for plotting (the default is a PCA of 3 components).
+   The PCA model post fitting is stored for testing and further use as a pickel (.pkl) file in the save directory.
    ```
    python PCA_transformer.py [--n_components N_COMPONENTS] --npz_directory NPZ_DIRECTORY --save_directory SAVE_DIRECTORY
    ```
