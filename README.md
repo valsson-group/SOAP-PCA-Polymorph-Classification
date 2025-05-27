@@ -11,7 +11,7 @@ Code for classification of molecular crystals using SOAP-PCA.
 - MDAnalysis
 - numpy
 - DScribe
-- ase
+- ASE
 
 ## Project Structure
 The code is structured as follows:
