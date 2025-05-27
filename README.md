@@ -40,7 +40,7 @@ Here is an example of how to setup a training workflow.
    python PCA_transformer.py [--n_components N_COMPONENTS] --npz_directory NPZ_DIRECTORY --save_directory SAVE_DIRECTORY
    ```
 
-# Trajectory Analysis
+### Trajectory Analysis
 The `scripts/` folder has two Python scripts to analyse the PCA results from a trajectory
 
 After performing the PCA of the SOAP vectors from each frame of the trajectory, there are two metrics to calculate, `<PC1> or <PC2>` and the sigmoidal function to count the number of frames between the two phases to classify them based on the KDE of the PC1 or PC2 components of the two phases.
