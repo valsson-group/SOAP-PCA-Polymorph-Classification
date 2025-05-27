@@ -49,5 +49,7 @@ After performing the PCA of the SOAP vectors from each frame of the trajectory, 
 The `<PC1>` and `<PC2>` are the average PC's for each frame, that is, averaged over each frame, accounting for all the molecules in the frame.
 The script `average_PC1_PC2_frame.py` will be used for this case by specifying the directory of the stored PCA components for each phase (from the `PCA_transformer.py` script) inside the script. On running the script, there is a csv file for the `<PC1>` and `<PC2>` with time.
 
+### Counting frames using a sigmoidal function from the trajectory
+The `sigmoidal_from_PCA.py` script is used to classify the frames between two phases as well as intermediate frames to have a continuous sigmoidal function between the two states.
 
 ## Acknowledgements
