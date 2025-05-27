@@ -45,5 +45,9 @@ The `scripts/` folder has two Python scripts to analyse the PCA results from a t
 
 After performing the PCA of the SOAP vectors from each frame of the trajectory, there are two metrics to calculate, `<PC1> or <PC2>` and the sigmoidal function to count the number of frames between the two phases to classify them based on the KDE of the PC1 or PC2 components of the two phases.
 
+### `<PC1>` and `<PC2>`
+The <PC1> and <PC2> are the average PC's for each frame, that is, averaged over each frame, accounting for all the molecules in the frame.
+The script `average_PC1_PC2_frame.py` will be used for this case by specifying the directory of the stored PCA components for each phase (from the `PCA_transformer.py` script) inside the script. On running the script, there is a csv file for the '<PC1>' and '<PC2>' with time.
+
 
 ## Acknowledgements
