@@ -53,3 +53,5 @@ The script `average_PC1_PC2_frame.py` will be used for this case by specifying t
 The `sigmoidal_from_PCA.py` script is used to classify the frames between two phases as well as intermediate frames to have a continuous sigmoidal function between the two states.
 
 ## Acknowledgements
+This research was entirely supported by the US Department of Energy (DOE), Office of Science, Basic Energy Sciences (BES), CPIMS Program, under Award DE-SC0024283. All simulations were run on CRUNTCH4, the  University of North Texas Chemistry Department HPC cluster that is supported by the National Science Foundation (NSF) under Award No.\ OAC-2117247. 
+
