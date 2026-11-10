@@ -15,9 +15,6 @@ Pipeline overview:
    │  Plot_SOAP_PCA.py
    ▼
 Histogram_and_KDE_for_each_component.png, Scatter_plot_between_PC1_and_PC2.png
-   │  sigmoidal_from_PCA.py   (optional, trajectory analysis)
-   ▼
-summed_fn_value_per_frame_with_counti_PC1.csv
 ```
 
 ## Authors
